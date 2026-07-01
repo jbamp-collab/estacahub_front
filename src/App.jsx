@@ -1,36 +1,23 @@
-import { useState } from "react";
+import { Route, Routes } from "react-router";
 
-function App() {
-  const [isBlue, setIsBlue] = useState(false);
+import AppLayout from "./components/AppLayout";
 
+import Dashboard from "./pages/Dashboard";
+import NovaSondagem from "./pages/NovaSondagem";
+import NotFound from "./pages/NotFound";
+import Perfil from "./pages/Perfil";
+
+export default function App() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-slate-100 text-slate-900 p-8">
-      <div className="max-w-md rounded-2xl bg-white p-8 shadow-lg text-center">
-        <h1 className="text-3xl font-bold mb-4 text-purple-600">
-          Teste do Tailwind
-        </h1>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<Dashboard />} />
 
-        <p className="text-lg mb-6">
-          Esta é uma frase com uma palavra{" "}
-          <span
-            className={`font-bold transition-colors duration-300 ${
-              isBlue ? "text-blue-600" : "text-red-600"
-            }`}
-          >
-            colorida que tem que mudar de cor
-          </span>
-          .
-        </p>
+        <Route path="perfil" element={<Perfil />} />
+        <Route path="sondagens/nova" element={<NovaSondagem />} />
 
-        <button
-          onClick={() => setIsBlue(!isBlue)}
-          className="rounded-lg bg-purple-600 px-5 py-3 font-semibold text-white shadow-md transition hover:bg-purple-700 active:scale-95"
-        >
-          Alterar cor da palavra
-        </button>
-      </div>
-    </main>
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }
-
-export default App;
