@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #173a4b;
+  background: #f3f7fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color-scheme: light;
@@ -18,14 +16,14 @@
 html {
   min-width: 320px;
   min-height: 100%;
-  background: #f8fafc;
+  background: #f3f7fa;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f8fafc;
+  background: #f3f7fa;
 }
 
 button,
@@ -33,10 +31,36 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-button {
+button,
+input {
   font: inherit;
+}
+
+button {
+  cursor: pointer;
 }
 
 #root {
   min-height: 100vh;
+}
+
+/* Proteção visual: qualquer classe escura antiga recebe a paleta técnica azul. */
+.bg-black,
+.bg-slate-950,
+.bg-slate-900,
+[class*="bg-[#020617]"],
+[class*="bg-[#030712]"],
+[class*="bg-[#0f172a]"] {
+  background-color: #1f6f8b !important;
+}
+
+.hover\:bg-slate-950:hover,
+.hover\:bg-slate-900:hover,
+.hover\:bg-black:hover {
+  background-color: #185e77 !important;
+}
+
+.shadow-slate-950\/20,
+.shadow-slate-950\/15 {
+  --tw-shadow-color: rgb(31 111 139 / 0.28) !important;
 }

@@ -8,10 +8,10 @@ export default function NotFound() {
         <div className="relative">
           <p className="text-[7rem] font-black leading-none tracking-[-0.08em] text-slate-100 sm:text-[10rem]">404</p>
           <div className="-mt-9 sm:-mt-14">
-            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-700">Rota não localizada</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#2f7289]">Rota não localizada</p>
             <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-slate-950 sm:text-4xl">Esta página saiu do perfil</h1>
             <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-slate-500 sm:text-base">O endereço pode estar incorreto ou o módulo ainda não foi disponibilizado no EstacaHub.</p>
-            <Link to="/" className="mt-7 inline-flex h-12 items-center gap-2 rounded-2xl bg-slate-950 px-5 text-sm font-bold text-white shadow-xl shadow-slate-950/20 transition hover:-translate-y-0.5 hover:bg-cyan-700">
+            <Link to="/" className="mt-7 inline-flex h-12 items-center gap-2 rounded-2xl border border-[#27677e] bg-[#2f7289] px-5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#275f73] focus:outline-none focus:ring-4 focus:ring-[#d7e9ef]">
               Voltar ao dashboard <ArrowIcon />
             </Link>
           </div>

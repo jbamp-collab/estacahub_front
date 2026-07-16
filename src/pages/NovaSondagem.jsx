@@ -23,11 +23,11 @@ export default function NovaSondagem() {
           {steps.map((step, index) => (
             <div key={step} className="flex flex-1 items-center">
               <div className="flex items-center gap-3">
-                <span className={`grid h-9 w-9 place-items-center rounded-xl text-xs font-black ${index === 0 ? "bg-slate-950 text-cyan-300 shadow-lg shadow-slate-950/15" : "bg-slate-100 text-slate-400"}`}>
+                <span className={`grid h-9 w-9 place-items-center rounded-xl text-xs font-black ${index === 0 ? "bg-[#dcecf1] text-[#245f76] shadow-sm ring-1 ring-[#b5d2dc]" : "bg-slate-100 text-slate-400"}`}>
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <div>
-                  <p className={`text-[10px] font-bold uppercase tracking-wider ${index === 0 ? "text-cyan-700" : "text-slate-400"}`}>Etapa {index + 1}</p>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${index === 0 ? "text-[#2f7289]" : "text-slate-400"}`}>Etapa {index + 1}</p>
                   <p className={`text-sm font-bold ${index === 0 ? "text-slate-900" : "text-slate-400"}`}>{step}</p>
                 </div>
               </div>
@@ -51,7 +51,7 @@ export default function NovaSondagem() {
 }
 
 function FeatureBadge({ children }) {
-  return <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />{children}</span>;
+  return <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm"><span className="h-1.5 w-1.5 rounded-full bg-[#4b8ca2]" />{children}</span>;
 }
 
 function SondagemIcon() {

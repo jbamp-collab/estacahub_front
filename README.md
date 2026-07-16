@@ -1,16 +1,36 @@
-# React + Vite
+# EstacaHub — Layout do Workspace
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Esta versão separa os dois contextos principais da aplicação:
 
-Currently, two official plugins are available:
+- **Modo global:** portfólio de obras e perfil.
+- **Workspace da obra:** módulos técnicos acessados depois que uma obra é aberta.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fluxo
 
-## React Compiler
+1. Acesse a tela de obras em `/`.
+2. Clique em **Abrir workspace** em qualquer cartão.
+3. A aplicação abre `/workspace/:obraId/dados-da-obra`.
+4. A sidebar passa a exibir os módulos da obra selecionada.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Módulos do workspace
 
-## Expanding the ESLint configuration
+- Dados da Obra
+- Sondagens
+- Locação / Mapa
+- Cadastro de Estacas
+- Carga Admissível
+- Resultados
+- Relatórios
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+As telas possuem apenas o layout inicial e um estado vazio para implementação futura.
+
+## Instalação
+
+Substitua a pasta `src` do projeto atual pela pasta `src` deste pacote.
+
+Na raiz do projeto, execute:
+
+```bash
+npm install
+npm run dev
+```

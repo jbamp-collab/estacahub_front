@@ -11,15 +11,15 @@ export default function Perfil() {
       />
 
       <section className="mb-5 overflow-hidden rounded-[1.75rem] border border-white/80 bg-white/85 shadow-[0_20px_60px_-40px_rgba(15,23,42,.45)] backdrop-blur-xl">
-        <div className="relative h-28 overflow-hidden bg-slate-950">
-          <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(255,255,255,.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.6)_1px,transparent_1px)] [background-size:28px_28px]" />
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-cyan-400/25 blur-3xl" />
+        <div className="relative h-28 overflow-hidden border-b border-[#b9d5df] bg-gradient-to-r from-[#dcecf1] via-[#edf5f7] to-[#d5e8ee]">
+          <div className="absolute inset-0 opacity-[0.45] [background-image:linear-gradient(rgba(75,140,162,.18)_1px,transparent_1px),linear-gradient(90deg,rgba(75,140,162,.18)_1px,transparent_1px)] [background-size:28px_28px]" />
+          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#a9d2df]/55 blur-3xl" />
         </div>
 
         <div className="relative px-6 pb-6 sm:px-8 sm:pb-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="-mt-10 grid h-24 w-24 shrink-0 place-items-center rounded-[1.6rem] border-4 border-white bg-gradient-to-br from-slate-700 to-slate-950 text-2xl font-black text-white shadow-xl">
+              <div className="-mt-10 grid h-24 w-24 shrink-0 place-items-center rounded-[1.6rem] border-4 border-white bg-[#dbeaf0] text-2xl font-black text-[#245f76] shadow-lg ring-1 ring-[#b9d5df]">
                 JP
               </div>
               <div className="sm:pb-1">

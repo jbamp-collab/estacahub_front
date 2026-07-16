@@ -1,204 +1,329 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
-import PageHeader from "../components/PageHeader";
+import { works } from "../data/works";
 
-const stats = [
-  {
-    label: "Sondagens",
-    value: "00",
-    change: "Base de dados vazia",
-    icon: LayersIcon,
-  },
-  {
-    label: "Projetos ativos",
-    value: "00",
-    change: "Nenhum projeto iniciado",
-    icon: FolderIcon,
-  },
-  {
-    label: "Cálculos emitidos",
-    value: "00",
-    change: "Módulo em construção",
-    icon: CalculatorIcon,
-  },
-  {
-    label: "Relatórios",
-    value: "00",
-    change: "Disponível em breve",
-    icon: ReportIcon,
-  },
+const filters = [
+  "Todas",
+  "Em andamento",
+  "Em revisão",
+  "Cálculo incompleto",
+  "Concluída",
+  "Pausada",
 ];
 
-const workflow = [
-  { number: "01", title: "Cadastre a sondagem", text: "Insira os dados do SPT e as camadas do terreno.", status: "Disponível" },
-  { number: "02", title: "Defina a fundação", text: "Escolha a tipologia, geometria e parâmetros da estaca.", status: "Em breve" },
-  { number: "03", title: "Calcule e compare", text: "Aplique métodos e avalie a carga admissível.", status: "Em breve" },
-];
+const statusStyles = {
+  "Em andamento": "border-[#bde9f1] bg-[#e6f8fb] text-[#14708a]",
+  "Em revisão": "border-[#d6d0f5] bg-[#f1effd] text-[#6652ad]",
+  "Cálculo incompleto": "border-[#f4d9a5] bg-[#fff6e5] text-[#a95d12]",
+  Concluída: "border-[#bfe8d3] bg-[#eaf8f0] text-[#19704a]",
+  Pausada: "border-[#d9e2e7] bg-[#eef3f6] text-[#5f7581]",
+};
 
 export default function Dashboard() {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("Todas");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const filteredWorks = useMemo(() => {
+    const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
+
+    return works.filter((work) => {
+      const matchesFilter = filter === "Todas" || work.status === filter;
+      const searchableText = [
+        work.name,
+        work.code,
+        work.client,
+        work.responsible,
+        work.location,
+      ]
+        .join(" ")
+        .toLocaleLowerCase("pt-BR");
+
+      return matchesFilter && searchableText.includes(normalizedSearch);
+    });
+  }, [filter, search]);
+
   return (
     <div>
-      <PageHeader
-        eyebrow="Central de engenharia"
-        title="Seu workspace geotécnico"
-        description="Organize informações de campo, acompanhe projetos e transforme dados de sondagem em decisões de fundação mais seguras."
-        meta={
-          <div className="flex flex-wrap gap-2">
-            <MetaBadge label="Ambiente" value="Desenvolvimento" />
-            <MetaBadge label="Última sincronização" value="Agora" />
-          </div>
-        }
-        action={
-          <Link
-            to="/sondagens/nova"
-            className="group inline-flex h-12 items-center justify-center gap-3 rounded-2xl bg-slate-950 px-5 text-sm font-bold text-white shadow-xl shadow-slate-950/20 transition hover:-translate-y-0.5 hover:bg-cyan-700"
-          >
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/10 text-cyan-200 transition group-hover:rotate-90">
-              <PlusIcon />
-            </span>
-            Nova sondagem
-          </Link>
-        }
-      />
-
-      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white shadow-[0_30px_80px_-35px_rgba(15,23,42,0.7)] sm:p-8 xl:p-10">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -right-20 -top-28 h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl" />
-          <div className="absolute bottom-[-10rem] left-[30%] h-80 w-80 rounded-full bg-blue-500/15 blur-3xl" />
-          <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.5)_1px,transparent_1px)] [background-size:32px_32px]" />
-        </div>
-
-        <div className="relative grid items-center gap-8 xl:grid-cols-[1.15fr_0.85fr]">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,.9)]" />
-              EstacaHub Intelligence
-            </div>
-            <h2 className="mt-5 max-w-2xl text-3xl font-black tracking-[-0.045em] sm:text-4xl xl:text-5xl">
-              Dados do subsolo, organizados para decisões melhores.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
-              Comece cadastrando uma sondagem. A arquitetura já está preparada para receber os módulos de cálculo, comparação e emissão de relatórios.
+      <section className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="h-px w-7 bg-[#16a3c4]" />
+            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#18718a]">
+              Portfólio
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/sondagens/nova" className="inline-flex h-11 items-center gap-2 rounded-xl bg-cyan-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-cyan-300">
-                Iniciar cadastro <ArrowIcon />
-              </Link>
-              <button type="button" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold text-white transition hover:bg-white/10">
-                Ver documentação
-              </button>
-            </div>
+          </div>
+          <h1 className="text-3xl font-black tracking-[-0.045em] text-[#173a4b] sm:text-4xl">
+            Obras cadastradas
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#647d89] sm:text-base">
+            Pesquise, filtre e abra o workspace de qualquer obra vinculada à sua conta.
+          </p>
+          <p className="mt-4 text-sm font-semibold text-[#33596a]">
+            {filteredWorks.length} de {works.length} obras exibidas
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1f6f8b] px-5 text-sm font-bold text-white shadow-[0_14px_28px_-14px_rgba(31,111,139,.65)] transition hover:-translate-y-0.5 hover:bg-[#185e77] focus:outline-none focus:ring-4 focus:ring-[#cfeaf1]"
+        >
+          <PlusIcon />
+          Nova obra
+        </button>
+      </section>
+
+      <section className="mb-5 rounded-[1.5rem] border border-[#d7e5ea] bg-white p-3 shadow-[0_18px_45px_-36px_rgba(31,91,115,.45)]">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#d3e1e7] bg-[#fbfdfe] px-4 text-[#7f98a4] transition focus-within:border-[#65a9bc] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#e2f2f6]">
+            <SearchIcon />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar por obra, número, cliente, responsável ou município..."
+              className="min-w-0 flex-1 bg-transparent text-sm text-[#294c5d] outline-none placeholder:text-[#8aa0ad]"
+            />
+          </label>
+
+          <div className="flex flex-wrap gap-2">
+            {filters.map((item) => {
+              const isActive = filter === item;
+
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setFilter(item)}
+                  className={`h-10 rounded-xl border px-3.5 text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-[#dceff4] ${
+                    isActive
+                      ? "border-[#1f6f8b] bg-[#1f6f8b] text-white shadow-sm"
+                      : "border-[#d5e2e7] bg-white text-[#60798a] hover:border-[#9fc4d0] hover:bg-[#f2f8fa] hover:text-[#245d73]"
+                  }`}
+                >
+                  {item}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute inset-8 rounded-full border border-cyan-300/20" />
-            <div className="absolute inset-16 rounded-full border border-cyan-300/10" />
-            <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Perfil geotécnico</p>
-                  <p className="mt-1 text-sm font-semibold">Visualização conceitual</p>
-                </div>
-                <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-bold text-cyan-200">SPT</span>
-              </div>
-
-              <div className="mt-5 grid h-[calc(100%-4rem)] grid-cols-[4rem_1fr] gap-3">
-                <div className="flex flex-col justify-between py-1 text-[9px] font-semibold text-slate-500">
-                  <span>0 m</span><span>5 m</span><span>10 m</span><span>15 m</span><span>20 m</span>
-                </div>
-                <div className="relative overflow-hidden rounded-2xl border border-white/10">
-                  <div className="h-[22%] bg-amber-200/80" />
-                  <div className="h-[28%] bg-orange-300/70" />
-                  <div className="h-[24%] bg-cyan-300/55" />
-                  <div className="h-[26%] bg-blue-400/55" />
-                  <div className="absolute left-1/2 top-0 h-full w-1 -translate-x-1/2 bg-white/80" />
-                  <div className="absolute left-1/2 top-[69%] h-4 w-4 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-cyan-100" />
-                  <div className="absolute inset-x-0 top-[22%] h-px bg-white/25" />
-                  <div className="absolute inset-x-0 top-[50%] h-px bg-white/25" />
-                  <div className="absolute inset-x-0 top-[74%] h-px bg-white/25" />
-                </div>
-              </div>
-            </div>
+          <div className="hidden h-10 items-center rounded-xl border border-[#d5e2e7] bg-[#f8fbfc] p-1 md:flex">
+            <button
+              type="button"
+              className="grid h-8 w-8 place-items-center rounded-lg bg-[#dff2f7] text-[#1f6f8b]"
+              aria-label="Visualização em grade"
+            >
+              <GridIcon />
+            </button>
+            <button
+              type="button"
+              className="grid h-8 w-8 place-items-center rounded-lg text-[#93a6af] hover:bg-white hover:text-[#1f6f8b]"
+              aria-label="Visualização em lista"
+            >
+              <ListIcon />
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((item) => {
-          const Icon = item.icon;
-          return (
-            <article key={item.label} className="group rounded-[1.5rem] border border-white/80 bg-white/85 p-5 shadow-[0_18px_50px_-35px_rgba(15,23,42,.5)] backdrop-blur-xl transition hover:-translate-y-1 hover:shadow-[0_25px_60px_-35px_rgba(8,145,178,.35)]">
-              <div className="flex items-start justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-100 text-slate-600 transition group-hover:bg-cyan-50 group-hover:text-cyan-700">
-                  <Icon />
-                </span>
-                <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">Inicial</span>
-              </div>
-              <p className="mt-5 text-4xl font-black tracking-[-0.05em] text-slate-950">{item.value}</p>
-              <p className="mt-1 text-sm font-bold text-slate-700">{item.label}</p>
-              <p className="mt-2 text-xs text-slate-400">{item.change}</p>
-            </article>
-          );
-        })}
-      </section>
+      {filteredWorks.length > 0 ? (
+        <section className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-3">
+          {filteredWorks.map((work) => (
+            <WorkCard key={work.id} work={work} />
+          ))}
+        </section>
+      ) : (
+        <section className="rounded-[1.5rem] border border-dashed border-[#b9ced7] bg-white px-6 py-16 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#e7f4f7] text-[#2b7891]">
+            <SearchIcon />
+          </span>
+          <h2 className="mt-4 text-lg font-extrabold text-[#254c5e]">
+            Nenhuma obra encontrada
+          </h2>
+          <p className="mt-2 text-sm text-[#748b96]">
+            Ajuste a busca ou selecione outro filtro.
+          </p>
+        </section>
+      )}
 
-      <section className="mt-5 grid gap-5 2xl:grid-cols-[1.4fr_0.8fr]">
-        <div className="rounded-[1.75rem] border border-white/80 bg-white/85 p-6 shadow-[0_20px_60px_-40px_rgba(15,23,42,.45)] backdrop-blur-xl sm:p-7">
-          <div className="flex items-center justify-between gap-4">
+      {isModalOpen && <NewWorkModal onClose={() => setIsModalOpen(false)} />}
+    </div>
+  );
+}
+
+function WorkCard({ work }) {
+  return (
+    <article className="group rounded-[1.5rem] border border-[#d9e5ea] bg-white p-5 shadow-[0_18px_48px_-38px_rgba(30,79,99,.5)] transition hover:-translate-y-0.5 hover:border-[#acd0db] hover:shadow-[0_22px_54px_-36px_rgba(31,111,139,.5)] sm:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#c7e4ec] bg-[#e6f5f8] text-[#1a718c] shadow-sm">
+          <BuildingIcon />
+        </span>
+        <span
+          className={`rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-wide ${statusStyles[work.status]}`}
+        >
+          {work.status}
+        </span>
+      </div>
+
+      <p className="mt-5 text-[10px] font-black uppercase tracking-[0.16em] text-[#829aa6]">
+        {work.code}
+      </p>
+      <h2 className="mt-1.5 truncate text-lg font-black tracking-[-0.025em] text-[#193d4e]">
+        {work.name}
+      </h2>
+      <p className="mt-1 truncate text-sm text-[#69818d]">{work.client}</p>
+
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        <Info label="Local" value={work.location} />
+        <Info label="Responsável" value={work.responsible} />
+        <Info label="Sondagens" value={String(work.soundings).padStart(2, "0")} />
+        <Info
+          label="Pendências"
+          value={String(work.pending).padStart(2, "0")}
+          warning={work.pending > 0}
+        />
+      </div>
+
+      <div className="mt-5">
+        <div className="flex items-center justify-between text-[11px] text-[#718895]">
+          <span>Progresso geral</span>
+          <strong className="font-bold text-[#3b5f6f]">{work.progress}%</strong>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e8eff2]">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#19a6c5] to-[#2d7eb0]"
+            style={{ width: `${work.progress}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#e6eef1] pt-4">
+        <p className="truncate text-[11px] text-[#8aa0aa]">
+          Atualizada {work.updatedAt}
+        </p>
+        <Link
+          to={`/workspace/${work.id}/dados-da-obra`}
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#1f6f8b] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#195e76] focus:outline-none focus:ring-4 focus:ring-[#d6edf3]"
+        >
+          Abrir workspace
+          <ArrowIcon />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function Info({ label, value, warning = false }) {
+  return (
+    <div className="rounded-xl border border-[#edf2f4] bg-[#f7fafb] px-3 py-2.5">
+      <p className="text-[9px] font-black uppercase tracking-wide text-[#89a0ab]">
+        {label}
+      </p>
+      <p
+        className={`mt-1 truncate text-xs font-bold ${
+          warning ? "text-[#bb6414]" : "text-[#294c5e]"
+        }`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function NewWorkModal({ onClose }) {
+  return (
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-[#315a6a]/25 px-4 backdrop-blur-sm">
+      <button
+        type="button"
+        className="absolute inset-0 cursor-default"
+        onClick={onClose}
+        aria-label="Fechar cadastro"
+      />
+      <section className="relative w-full max-w-lg overflow-hidden rounded-[1.75rem] border border-[#cfe0e6] bg-white shadow-[0_32px_90px_-42px_rgba(29,82,103,.65)]">
+        <div className="border-b border-[#dce8ec] bg-[#f3f9fb] px-6 py-5">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-700">Fluxo sugerido</p>
-              <h3 className="mt-1 text-xl font-black tracking-[-0.03em] text-slate-950">Da sondagem ao relatório</h3>
+              <p className="text-[10px] font-black uppercase tracking-[0.17em] text-[#27758d]">
+                Cadastro
+              </p>
+              <h2 className="mt-1 text-xl font-black text-[#1b4051]">Nova obra</h2>
+              <p className="mt-1 text-sm text-[#6d838e]">
+                Crie um novo workspace geotécnico.
+              </p>
             </div>
-            <span className="hidden rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500 sm:inline-flex">3 etapas</span>
-          </div>
-
-          <div className="mt-6 grid gap-3 lg:grid-cols-3">
-            {workflow.map((step, index) => (
-              <div key={step.number} className="relative rounded-2xl border border-slate-200/80 bg-white p-4">
-                {index < workflow.length - 1 && <span className="absolute -right-2.5 top-8 z-10 hidden h-px w-5 bg-cyan-300 lg:block" />}
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-black text-slate-200">{step.number}</span>
-                  <span className={`rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${step.status === "Disponível" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{step.status}</span>
-                </div>
-                <h4 className="mt-4 text-sm font-bold text-slate-900">{step.title}</h4>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{step.text}</p>
-              </div>
-            ))}
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid h-10 w-10 place-items-center rounded-xl border border-[#d2e1e7] bg-white text-[#66808c] transition hover:border-[#9fc4d0] hover:bg-[#eaf5f8] hover:text-[#1f6f8b]"
+              aria-label="Fechar modal"
+            >
+              <CloseIcon />
+            </button>
           </div>
         </div>
 
-        <div className="rounded-[1.75rem] border border-white/80 bg-white/85 p-6 shadow-[0_20px_60px_-40px_rgba(15,23,42,.45)] backdrop-blur-xl sm:p-7">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-700">Atividade</p>
-              <h3 className="mt-1 text-xl font-black tracking-[-0.03em] text-slate-950">Histórico recente</h3>
-            </div>
-            <ClockIcon />
+        <form className="space-y-4 p-6" onSubmit={(event) => event.preventDefault()}>
+          <Field label="Nome da obra" placeholder="Ex.: Residencial Aurora" />
+          <Field label="Cliente" placeholder="Empresa ou contratante" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Município" placeholder="Campinas" />
+            <Field label="Estado" placeholder="SP" />
           </div>
 
-          <div className="mt-6 flex min-h-[13rem] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 text-center">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200">
-              <PulseIcon />
-            </span>
-            <p className="mt-4 text-sm font-bold text-slate-700">Nenhuma atividade registrada</p>
-            <p className="mt-1 max-w-xs text-xs leading-5 text-slate-400">As alterações do projeto aparecerão aqui assim que você iniciar.</p>
+          <div className="flex justify-end gap-2 border-t border-[#e5edef] pt-5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-11 rounded-xl border border-[#cfdee4] bg-white px-4 text-sm font-bold text-[#5d7682] transition hover:bg-[#f3f8fa]"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="h-11 rounded-xl bg-[#1f6f8b] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#195e76] focus:outline-none focus:ring-4 focus:ring-[#d4ecf2]"
+            >
+              Cadastrar obra
+            </button>
           </div>
-        </div>
+        </form>
       </section>
     </div>
   );
 }
 
-function MetaBadge({ label, value }) {
-  return <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs text-slate-500"><strong className="font-semibold text-slate-700">{label}:</strong>{value}</span>;
+function Field({ label, placeholder }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-bold text-[#476777]">{label}</span>
+      <input
+        type="text"
+        placeholder={placeholder}
+        className="h-11 w-full rounded-xl border border-[#cfdee4] bg-[#fbfdfe] px-3.5 text-sm text-[#294d5e] outline-none transition placeholder:text-[#9aadb6] focus:border-[#69aabe] focus:bg-white focus:ring-4 focus:ring-[#e0f1f5]"
+      />
+    </label>
+  );
 }
 
-const iconClass = "h-5 w-5";
-function PlusIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path strokeLinecap="round" d="M12 5v14M5 12h14"/></svg>}
-function ArrowIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path strokeLinecap="round" d="M5 12h14m-5-5 5 5-5 5"/></svg>}
-function LayersIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={iconClass}><path strokeLinejoin="round" d="m12 3 9 5-9 5-9-5 9-5Z"/><path strokeLinecap="round" d="m3 12 9 5 9-5m-18 4 9 5 9-5"/></svg>}
-function FolderIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={iconClass}><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg>}
-function CalculatorIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={iconClass}><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/></svg>}
-function ReportIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={iconClass}><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 12h5m-5 4h5"/></svg>}
-function ClockIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 text-slate-400"><circle cx="12" cy="12" r="9"/><path strokeLinecap="round" d="M12 7v5l3 2"/></svg>}
-function PulseIcon(){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12h4l2-5 4 10 2-5h6"/></svg>}
+function PlusIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>;
+}
+function SearchIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><circle cx="11" cy="11" r="6" /><path strokeLinecap="round" d="m16 16 4 4" /></svg>;
+}
+function BuildingIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5"><path d="M4 21V7l8-4v18M12 9h8v12M7 8h2m-2 4h2m-2 4h2m8-4h1m-1 4h1M2 21h20" /></svg>;
+}
+function GridIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></svg>;
+}
+function ListIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path strokeLinecap="round" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>;
+}
+function ArrowIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path strokeLinecap="round" d="M5 12h14m-5-5 5 5-5 5" /></svg>;
+}
+function CloseIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path strokeLinecap="round" d="m6 6 12 12M18 6 6 18" /></svg>;
+}
